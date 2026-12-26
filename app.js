@@ -1,6 +1,6 @@
 const main=document.querySelector('main'), dialog=document.querySelector('dialog')
 const paths={
- menu:'M3 5h18M3 11h18M3 17h10',
+ menu:'M3 5h18M3 12h18M3 19h18',person:'M12 2a4 4 0 1 1 0 8 4 4 0 1 1 0-8M3 21q0-7 9-7t9 7z',house:'M2 11Q2 10 3 9L10 3Q12 1 14 3L21 9Q22 10 22 11V19Q22 22 19 22H5Q2 22 2 19Z',windows:'M7 16H5Q2 16 2 13V5Q2 2 5 2H14Q17 2 17 5V7M10 7H19Q22 7 22 10V19Q22 22 19 22H10Q7 22 7 19V10Q7 7 10 7Z',
  plus:'M4 12h16M12 4v16',back:'M15 5l-7 7 7 7',x:'M5 5l14 14M19 5L5 19',
  mic:'M6 11a6 6 0 0 0 12 0M12 17v4',lens:'M3 10V7q0-3 3-3h3l1-2h4l1 2h3q3 0 3 3v3M3 15v2q0 3 3 3h5',
  ai:'M12 5a7 7 0 1 0 4 10m-1 1 6 6',wave:'M2 11v2m5-6v10m5-14v18m5-14v10m5-6v2',
@@ -41,7 +41,7 @@ const internal=[
 ]
 const pages=[...stories,...internal]
 const read=(key,fallback)=>JSON.parse(localStorage.getItem(key)??'null')??fallback
-let tabs=read('tabs',[0,1,2,3]),saved=read('saved',[]),recent=read('recent',['логотипы приложений','северное сияние','как устроены кольца сатурна','переводчик','дома у озера','электромобили','voidex'])
+let tabs=read('tabs',[0,1,2,3]),saved=read('saved',[]),recent=read('recent',[])
 let incognito=false,secret=[],section=0,screen='home',from='home',scroll=0,ai=false
 function save(){
  for(const [k,v] of Object.entries({tabs,saved,recent}))localStorage.setItem(k,JSON.stringify(v))
@@ -50,10 +50,10 @@ const photo=i=>'<div class="photo p'+i+'"></div>'
 const title=(t,a='home')=>'<div class="title">'+btn(a,'back','Назад')+esc(t)+'<div style="width:42px"></div></div>'
 const plus=btn('attach','plus','Добавить'),voice=btn('voice','mic','Голосовой ввод'),lens=btn('camera','lens','Камера')
 function nav(n){
- return '<nav class="glass">'+['Поиск','Voidex','Сайты'].map((t,i)=>btn(['home','inside','sites'][i],['search','v','tabs'][i],t,n===i?'on':'',t)).join('')+'</nav>'
+ return '<nav class="glass">'+btn('home','house','Главная',n===0?'mark':'')+btn('new','plus','Новая вкладка','create')+btn('sites','windows','Сайты',n===2?'mark':'')+'</nav>'
 }
 function show(name,html,y=0){
- screen=name;main.className=name;main.innerHTML=html;window.scrollTo(0,y)
+ resetDrawer();screen=name;main.className=name;main.innerHTML=html;window.scrollTo(0,y)
 }
 function by(i){
  const [t,s]=stories[i]
@@ -61,7 +61,7 @@ function by(i){
 }
 function home(y=0){
  incognito=false
- show('home','<header>'+btn('menu','menu','Меню','round')+'<div class="brand" role="img" aria-label="Voidex"></div>'+btn('profile','','Профиль','avatar')+'</header><div class="bar">'+plus+btn('edit','','Спросить Voidex','ask','Спросить Voidex')+voice+lens+'</div><div class="chips">'+btn('ai','ai','Void','','Void')+btn('voice','wave','Говорить','','Говорить')+btn('media','gallery','Медиатека','','Медиатека')+'</div>'+stories.map(([t],i)=>'<article>'+btn('page:'+i,'',t,'story',photo(i)+'<h2>'+t+'</h2>')+by(i)+'</article>').join('')+nav(0),y)
+ show('home','<header>'+btn('menu','menu','Меню','round')+'<div class="brand" role="img" aria-label="Voidex"></div>'+btn('profile','person','Профиль','round')+'</header><div class="bar">'+plus+btn('edit','','Введите запрос или адрес','ask','Введите запрос или адрес')+voice+lens+'</div>'+nav(0),y)
 }
 function inside(){
  show('inside',title('Voidex')+'<div class="brand" style="margin:30px auto"></div><h2>Только в Voidex</h2><div class="list">'+internal.map(([t,s],i)=>item('page:'+(5+i),'v',t,s+' · voidex://'+t.toLowerCase())).join('')+'</div>'+nav(1))
@@ -79,9 +79,14 @@ function track(x){
 function search(q){
  q=q.trim()
  if(!q)return
+ let address
+ try{
+  const url=new URL(/^https?:\/\//i.test(q)?q:'https://'+q)
+  if(!/\s/.test(q)&&url.hostname.includes('.')&&!url.username&&!url.password)address=url.href
+ }catch{}
  track(q)
  if(!incognito){recent=[q,...recent.filter(s=>s!==q)].slice(0,60);save()}
- window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer')
+ window.open(address||'https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer')
 }
 function suggest(){
  const q=main.querySelector('input').value.toLowerCase()
@@ -92,7 +97,7 @@ function suggest(){
 function edit(mode=false){
  if(screen!=='edit'){from=screen;scroll=scrollY}
  ai=mode
- show('edit','<form class="box"><div class="row">'+btn('return','back','Назад')+'<input aria-label="Запрос" placeholder="Спросить '+(ai?'Void':'Voidex')+'" enterkeyhint="search" autocomplete="off">'+btn('clear','x','Очистить')+'</div><div class="row">'+plus+'<div class="spacer"></div>'+voice+lens+btn('submit','go','Найти')+'</div></form><div class="list"></div><button class="private" data-act="private" aria-pressed="'+incognito+'"><b></b>Режим инкогнито</button>')
+ show('edit','<form class="box"><div class="row">'+btn('return','back','Назад')+'<input aria-label="Запрос" placeholder="'+(ai?'Спросить Void':'Введите запрос или адрес')+'" enterkeyhint="search" autocomplete="off">'+btn('clear','x','Очистить')+'</div><div class="row">'+plus+'<div class="spacer"></div>'+voice+lens+btn('submit','go','Найти')+'</div></form><div class="list"></div><button class="private" data-act="private" aria-pressed="'+incognito+'"><b></b>Режим инкогнито</button>')
  const input=main.querySelector('input')
  main.querySelector('form').onsubmit=e=>{e.preventDefault();run('submit')}
  input.oninput=()=>{
@@ -189,7 +194,9 @@ function run(action){
  if(navigator.share)return navigator.share({text}).catch(()=>{})
  return navigator.clipboard.writeText(text).then(()=>popup('Статья скопирована','')).catch(()=>popup('Текст статьи','<p>'+esc(text)+'</p>'))
  }
- case 'menu':return popup('Voidex',item('new','plus','Новая вкладка')+sections.map((s,j)=>item('section:'+j,['tabs','hidden','book','clock','down'][j],s)).join('')+item('inside','v','Только в Voidex'),true)
+ case 'menu':return settle(true)
+ case 'hide':return settle(false)
+ case 'repeat':edit();main.querySelector('input').value=recent[i];main.querySelector('input').oninput();return
  case 'profile':return popup('Профиль','<div class="avatar"></div><p>Гость · данные хранятся на этом устройстве</p>'+item('section:2','book','Закладки')+item('section:3','clock','История'))
  case 'voice':return speak()
  case 'attach':return popup('Добавить',item('media','gallery','Медиатека')+item('camera','lens','Камера'))
@@ -198,6 +205,8 @@ function run(action){
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]')
+ if(blockClick){e.preventDefault();return}
+ if(opened && main.contains(e.target)){e.preventDefault();settle(false);return}
  if(el){e.preventDefault();run(el.dataset.act)}
  else if(e.target===dialog)dialog.close()
 })
@@ -210,4 +219,78 @@ document.querySelectorAll('[type=file]').forEach(el=>el.onchange=()=>{
  dialog.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})
  el.value=''
 })
+const side=document.createElement('aside')
+document.body.prepend(side)
+let opened=false,progress=0,frame,gesture,blockClick=false
+function populate(){
+ side.innerHTML='<div class="title">Voidex'+btn('hide','x','Закрыть меню')+'</div>'+
+ item('new','plus','Новая вкладка')+item('inside','v','Только в Voidex')+
+ item('section:2','book','Закладки')+
+ '<div class="history">История запросов'+btn('section:3','clock','Вся история')+'</div>'+
+ (recent.map((q,i)=>item('repeat:'+i,'clock',q)).join('')||'<p>Запросов пока нет</p>')
+}
+function paint(p){
+ progress=Math.min(1,Math.max(0,p))
+ const w=Math.min(288,innerWidth*.84),x=w*progress
+ main.style.transform=x?'translateX('+x+'px)':''
+ main.style.borderRadius=x?Math.min(progress*120,18+(progress-.15)*12/.85)+'px 0 0 '+Math.min(progress*120,18+(progress-.15)*12/.85)+'px':''
+ main.style.boxShadow=x?'-'+14*progress+'px 0 '+40*progress+'px rgba(20,16,60,'+.14*progress+')':''
+ side.style.visibility=x?'visible':'hidden'
+ side.style.transform='translateX('+((progress-1)*w*.23)+'px)'
+ side.style.clipPath='inset(0 '+((w-x)*.77)+'px 0 0)'
+}
+function resetDrawer(){
+ cancelAnimationFrame(frame);opened=false;gesture=null;main.inert=false;paint(0)
+}
+function settle(value){
+ if(value&&!progress)populate()
+ opened=value
+ cancelAnimationFrame(frame)
+ const delta=progress-Number(value),start=performance.now()
+ function tick(t){
+  const s=Math.max(0,t-start)/1000
+  const remaining=delta*Math.exp(-19.5*s)*(Math.cos(3.1225*s)+6.245*Math.sin(3.1225*s))
+  if(Math.abs(remaining)<.001||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   paint(Number(value));return
+  }
+  paint(Number(value)+remaining);frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+}
+document.addEventListener('pointerdown',e=>{
+ blockClick=false
+ if(screen!=='home'||dialog.open||!e.isPrimary||e.button!==0)return
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,time:performance.now(),v:0}
+})
+document.addEventListener('pointermove',e=>{
+ const g=gesture
+ if(!g||g.id!==e.pointerId)return
+ const dx=e.clientX-g.x
+ if(!g.drag){
+  if(Math.hypot(dx,e.clientY-g.y)<7)return
+  if(Math.abs(dx)<Math.abs(e.clientY-g.y)||(!opened&&dx<0)||(opened&&dx>0)){gesture=null;return}
+  cancelAnimationFrame(frame)
+  if(!progress)populate()
+  g.drag=true;g.start=progress;blockClick=true
+  document.body.setPointerCapture(e.pointerId)
+ }
+ const now=performance.now()
+ g.v=.4*g.v+.6*(e.clientX-g.last)/Math.max(1,now-g.time)
+ g.last=e.clientX;g.time=now
+ paint(g.start+dx/Math.min(288,innerWidth*.84))
+})
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,e=>{
+ const g=gesture
+ if(!g||g.id!==e.pointerId)return
+ gesture=null
+ if(!g.drag)return
+ const v=performance.now()-g.time>90?0:g.v
+ settle(type==='pointercancel'?opened:Math.abs(v)>.48?v>0:progress>.5)
+ setTimeout(()=>blockClick=false,300)
+})
+document.addEventListener('keydown',e=>{
+ blockClick=false
+ if(e.key==='Escape'&&opened)settle(false)
+})
+window.addEventListener('resize',()=>{if(progress)paint(progress)})
 home()

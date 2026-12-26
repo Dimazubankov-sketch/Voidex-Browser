@@ -73,3 +73,27 @@ dialog img{max-width:100%;max-height:50vh}
 p{line-height:1.55;margin:16px}
 .empty{text-align:center;color:#676870;padding:60px 0}
 @media(min-width:700px){.bar,.chips{margin-left:5%;margin-right:5%}.photo{border-radius:18px;aspect-ratio:1.92}article{border:0;margin-bottom:24px}header{margin:0 5%}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}nav{width:274px}}
+body:has(.home){overflow:hidden;background:white}
+.home,aside{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.home{position:relative;max-width:none;background:white;height:100dvh;overflow:hidden;padding:0;color:#100d1d}
+.home header{position:relative;margin:auto;width:min(91.6%,620px);height:calc(var(--top) + clamp(155px,24.5dvh,262px));padding-top:6px;top:var(--top)}
+.home .round{width:46px;height:46px;background:#f2edff}
+.home .round svg{width:22px;stroke-width:2.4}
+.home .brand{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--top) + 4dvh);width:clamp(72px,19vw,96px);height:clamp(60px,16vw,80px)}
+.home .bar{margin:auto;width:min(93%,640px);height:clamp(55px,14.5vw,69px);border:1px solid #f4f1f9;padding:0 2px;box-shadow:0 5px 13px #35205824,0 1px 5px #35205808}
+.home .bar .ask{font-size:clamp(13px,4vw,19px);letter-spacing:-.45px;color:#625d78;white-space:nowrap;justify-content:center;padding:0}
+.home .bar button:first-child{width:15%}
+.home .bar button:last-child{margin-right:1.5%}
+nav.glass{width:min(93%,640px);height:66px;bottom:max(24px,calc(env(safe-area-inset-bottom) + 7px));align-items:center;justify-content:space-around;background:#f4efffb3;box-shadow:0 4px 17px #3f187212,inset 0 0 5px white;border:2px solid white}
+nav.glass button{color:#100d1d;flex:none;width:29%}
+nav.glass .mark{color:#7524f5}
+nav.glass svg{width:28px;height:28px;stroke-width:2.15}
+nav.glass .create{width:46px;height:46px;background:#ffffffb0;border:2px solid white;box-shadow:inset 0 1px 7px #785bad1f}
+.tools{bottom:calc(var(--bottom) + 82px)}
+aside{position:fixed;inset:0 auto 0 0;width:min(288px,84vw);padding:calc(var(--top) + 6px) 18px var(--bottom);overflow-y:auto;overscroll-behavior:contain;background:white;visibility:hidden}
+aside .title{padding:0 0 14px;font-size:23px}
+aside .item{font-size:16px;min-height:46px;gap:12px}
+.history{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-weight:600;padding:12px 0;border-top:1px solid #eee}
+.history button{width:34px;height:34px;color:#7524f5}
+.history~.item svg,.history~p{color:#787483}
+.history~p{font-size:14px;margin:4px 0}
